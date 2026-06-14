@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>橘子采集计划 - AI通识课</title>
+    <style>
+        :root {
+            --primary: #E65100;
+            --light: #FFF3E0;
+            --accent: #FF8F00;
+            --dark: #4E342E;
+            --card: #FFFFFF;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Comic Sans MS', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+            -webkit-user-select: none;
+            user-select: none;
+        }
+
+        body {
+            background: var(--light);
+            color: var(--dark);
+            padding: 20px 10px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        h1 {
+            font-size: 2rem;
+            color: var(--primary);
+            text-shadow: 3px 3px 0px #FFF, 5px 5px 0px var(--accent);
+            margin-bottom: 6px;
+        }
+
+        .subtitle {
+            font-size: 1rem;
+            background: #FFF;
+            padding: 5px 15px;
+            border-radius: 20px;
+            box-shadow: 0 4px 0 var(--primary);
+            display: inline-block;
+            font-weight: bold;
+        }
+
+        .cards-container {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 16px;
+            width: 100%;
+            max-width: 1100px;
+            margin-bottom: 20px;
+        }
+
+        .orange-card {
+            background: var(--card);
+            border: 4px solid var(--dark);
+            border-radius: 20px;
+            padding: 14px;
+            width: 190px;
+            box-shadow: 4px 4px 0px var(--dark);
+            transition: transform 0.15s;
+        }
+
+        .orange-card.completed {
+            border-color: var(--primary);
+            box-shadow: 4px 4px 0px var(--primary);
+            background: #FFF8E1;
+        }
+
+        .card-title {
+            text-align: center;
+            font-size: 1.1rem;
+            font-weight: bold;
+            color: var(--primary);
+            margin-bottom: 10px;
+            background: var(--light);
+            border-radius: 10px;
+            padding: 4px 0;
+        }
+
+        .color-picker {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+            padding: 0 4px;
+        }
+
+        .color-dot {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            cursor: pointer;
+            border: 3px solid transparent;
+            transition: transform 0.1s;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .color-dot.selected {
+            border-color: var(--dark);
+            transform: scale(1.25);
+            box-shadow: 0 3px 8px rgba(0,0,0,0.2);
+        }
+
+        .divider {
+            height: 2px;
+            background: #FFE0B2;
+            margin: 8px 0;
+            border-radius: 2px;
+        }
+
+        .tags-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 5px;
+        }
+
+        .tag-btn {
+            background: #FFF8E1;
+            border: 2px solid #FFE0B2;
+            border-radius: 10px;
+            padding: 7px 2px;
+            font-size: 0.85rem;
+            cursor: pointer;
+            font-weight: bold;
+            color: #8D6E63;
+            transition: all 0.1s;
+        }
+
+        .tag-btn.active {
+            background: var(--accent);
+            border-color: var(--dark);
+            color: #fff;
+            box-shadow: 0 2px 0 var(--dark);
+            transform: translateY(-2px);
+        }
+
+        .status-icon {
+            text-align: center;
+            margin-top: 8px;
+            font-size: 1.2rem;
+            min-height: 28px;
+        }
+
+        .control-panel {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            width: 100%;
+            max-width: 600px;
+            margin-top: 5px;
+        }
+
+        .submit-btn {
+            background: #94A3B8;
+            color: #E2E8F0;
+            border: 4px solid #64748B;
+            border-radius: 50px;
+            padding: 16px 50px;
+            font-size: 1.4rem;
+            font-weight: bold;
+            cursor: not-allowed;
+            box-shadow: 0 6px 0 #64748B;
+            transition: all 0.15s;
+            margin-bottom: 20px;
+        }
+
+        .submit-btn.active {
+            background: var(--primary);
+            color: white;
+            border-color: var(--dark);
+            box-shadow: 0 6px 0 var(--dark);
+            cursor: pointer;
+        }
+
+        .submit-btn.active:active {
+            transform: translateY(6px);
+            box-shadow: 0 0px 0 var(--dark);
+        }
+
+        .ai-assistant {
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            width: 100%;
+            background: white;
+            border: 4px solid var(--dark);
+            border-radius: 20px;
+            padding: 14px 18px;
+            box-shadow: 4px 4px 0px var(--dark);
+            opacity: 0;
+            transform: translateY(20px);
+            transition: all 0.3s ease;
+        }
+
+        .ai-assistant.show {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .ai-avatar {
+            font-size: 2.2rem;
+            background: var(--accent);
+            border: 3px solid var(--dark);
+            border-radius: 50%;
+            width: 56px;
+            height: 56px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            animation: bounce 2s infinite;
+        }
+
+        .bubble-content { flex-grow: 1; }
+
+        .bubble-title {
+            font-weight: bold;
+            font-size: 1.1rem;
+            color: var(--primary);
+            margin-bottom: 4px;
+        }
+
+        .bubble-text {
+            font-size: 1rem;
+            line-height: 1.5;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-5px); }
+        }
+
+        @media (max-width: 640px) {
+            .orange-card { width: 160px; padding: 10px; }
+            .color-dot { width: 26px; height: 26px; }
+            .tag-btn { font-size: 0.8rem; padding: 6px 2px; }
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>🍊 橘子采集计划</h1>
+        <div class="subtitle">选特征教AI认识各种各样的橘子！</div>
+    </header>
+
+    <main class="cards-container" id="cardsContainer"></main>
+
+    <div class="control-panel">
+        <button class="submit-btn" id="submitBtn">提交给AI (0/3)</button>
+        
+        <div class="ai-assistant" id="aiAssistant">
+            <div class="ai-avatar">🤖</div>
+            <div class="bubble-content">
+                <div class="bubble-title" id="aiTitle">AI数据分析师</div>
+                <div class="bubble-text" id="aiText">请先帮我采集至少3个橘子样本吧！选好颜色和特征，数据越丰富，我的大脑就越聪明哦！</div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        var colors = [
+            { name: '黄', value: '#FFD124' },
+            { name: '青', value: '#8DE453' },
+            { name: '橙', value: '#FF8C32' },
+            { name: '绿', value: '#2B9348' },
+            { name: '棕', value: '#A06A42' }
+        ];
+
+        var tagsConfig = [
+            { id: 'size-big', text: '大', group: 'size' },
+            { id: 'size-small', text: '小', group: 'size' },
+            { id: 'shape-round', text: '圆', group: 'shape' },
+            { id: 'shape-flat', text: '扁', group: 'shape' },
+            { id: 'leaf-yes', text: '有叶子', group: 'leaf' },
+            { id: 'leaf-no', text: '没叶子', group: 'leaf' },
+            { id: 'fresh-yes', text: '新鲜', group: 'fresh' },
+            { id: 'fresh-no', text: '烂', group: 'fresh' }
+        ];
+
+        var cardsData = [];
+        for (var i = 0; i < 5; i++) {
+            cardsData.push({
+                id: i + 1,
+                color: null,
+                tags: { size: null, shape: null, leaf: null, fresh: null }
+            });
+        }
+
+        var container = document.getElementById('cardsContainer');
+        var submitBtn = document.getElementById('submitBtn');
+        var aiAssistant = document.getElementById('aiAssistant');
+        var aiText = document.getElementById('aiText');
+        var aiTitle = document.getElementById('aiTitle');
+
+        cardsData.forEach(function(card, index) {
+            var cardEl = document.createElement('div');
+            cardEl.className = 'orange-card';
+            cardEl.id = 'card-' + card.id;
+
+            var title = document.createElement('div');
+            title.className = 'card-title';
+            title.innerText = '橘子 ' + card.id + ' 号';
+            cardEl.appendChild(title);
+
+            var picker = document.createElement('div');
+            picker.className = 'color-picker';
+            colors.forEach(function(c) {
+                var dot = document.createElement('div');
+                dot.className = 'color-dot';
+                dot.style.backgroundColor = c.value;
+                dot.dataset.color = c.name;
+                dot.onclick = function() { selectColor(index, c.name, dot, cardEl); };
+                picker.appendChild(dot);
+            });
+            cardEl.appendChild(picker);
+
+            var divider = document.createElement('div');
+            divider.className = 'divider';
+            cardEl.appendChild(divider);
+
+            var tagsWrap = document.createElement('div');
+            tagsWrap.className = 'tags-container';
+            tagsConfig.forEach(function(t) {
+                var btn = document.createElement('button');
+                btn.className = 'tag-btn';
+                btn.innerText = t.text;
+                btn.onclick = function() { toggleTag(index, t, btn, cardEl); };
+                tagsWrap.appendChild(btn);
+            });
+            cardEl.appendChild(tagsWrap);
+
+            var statusIcon = document.createElement('div');
+            statusIcon.className = 'status-icon';
+            statusIcon.id = 'status-' + index;
+            statusIcon.innerText = '⬜';
+            cardEl.appendChild(statusIcon);
+
+            container.appendChild(cardEl);
+        });
+
+        function selectColor(cardIdx, colorName, dotEl, cardEl) {
+            var dots = cardEl.querySelectorAll('.color-dot');
+            dots.forEach(function(d) { d.classList.remove('selected'); });
+            
+            if (cardsData[cardIdx].color === colorName) {
+                cardsData[cardIdx].color = null;
+            } else {
+                cardsData[cardIdx].color = colorName;
+                dotEl.classList.add('selected');
+            }
+            checkCardCompletion(cardIdx, cardEl);
+        }
+
+        function toggleTag(cardIdx, tagObj, btnEl, cardEl) {
+            var currentSelected = cardsData[cardIdx].tags[tagObj.group];
+            
+            var groupButtons = Array.from(cardEl.querySelectorAll('.tag-btn')).filter(function(b) {
+                var conf = null;
+                for (var i = 0; i < tagsConfig.length; i++) {
+                    if (tagsConfig[i].text === b.innerText) { conf = tagsConfig[i]; break; }
+                }
+                return conf && conf.group === tagObj.group;
+            });
+
+            groupButtons.forEach(function(b) { b.classList.remove('active'); });
+
+            if (currentSelected === tagObj.text) {
+                cardsData[cardIdx].tags[tagObj.group] = null;
+            } else {
+                cardsData[cardIdx].tags[tagObj.group] = tagObj.text;
+                btnEl.classList.add('active');
+            }
+            checkCardCompletion(cardIdx, cardEl);
+        }
+
+        function checkCardCompletion(cardIdx, cardEl) {
+            var data = cardsData[cardIdx];
+            var hasTag = false;
+            for (var key in data.tags) {
+                if (data.tags[key] !== null) { hasTag = true; break; }
+            }
+            var isDone = data.color && hasTag;
+            var statusEl = document.getElementById('status-' + cardIdx);
+
+            if (isDone) {
+                cardEl.classList.add('completed');
+                statusEl.innerText = '✅';
+            } else {
+                cardEl.classList.remove('completed');
+                statusEl.innerText = '⬜';
+            }
+
+            updateSubmitStatus();
+        }
+
+        function updateSubmitStatus() {
+            var completedCount = 0;
+            var cards = container.querySelectorAll('.orange-card');
+            cards.forEach(function(c) {
+                if (c.classList.contains('completed')) completedCount++;
+            });
+            submitBtn.innerText = '提交给AI (' + completedCount + '/3)';
+            
+            if (completedCount >= 3) {
+                submitBtn.classList.add('active');
+            } else {
+                submitBtn.classList.remove('active');
+            }
+        }
+
+        submitBtn.onclick = function() {
+            if (!submitBtn.classList.contains('active')) return;
+
+            var completedCards = [];
+            for (var i = 0; i < cardsData.length; i++) {
+                var el = container.querySelectorAll('.orange-card')[i];
+                if (el && el.classList.contains('completed')) {
+                    completedCards.push(cardsData[i]);
+                }
+            }
+
+            var activeColors = {};
+            var activeSizes = {};
+            var activeShapes = {};
+            var activeLeaves = {};
+            var activeFresh = {};
+
+            completedCards.forEach(function(c) {
+                if (c.color) activeColors[c.color] = true;
+                if (c.tags.size) activeSizes[c.tags.size] = true;
+                if (c.tags.shape) activeShapes[c.tags.shape] = true;
+                if (c.tags.leaf) activeLeaves[c.tags.leaf] = true;
+                if (c.tags.fresh) activeFresh[c.tags.fresh] = true;
+            });
+
+            var colorCount = Object.keys(activeColors).length;
+            var shapeCount = Object.keys(activeShapes).length;
+            var sizeCount = Object.keys(activeSizes).length;
+            var leafCount = Object.keys(activeLeaves).length;
+            var freshCount = Object.keys(activeFresh).length;
+
+            var feedbackText = '';
+            var isPerfect = true;
+
+            if (colorCount <= 1) {
+                feedbackText += '💡 唔……橘子**颜色太单一**啦！现实中有青橘子、黄橘子、橙橘子，多换几种颜色，AI才能分清楚哦！<br><br>';
+                isPerfect = false;
+            }
+
+            if (shapeCount <= 1 && sizeCount <= 1) {
+                feedbackText += '💡 哎呀，**形状太像**了！试试又圆又扁、有大有小的橘子，AI需要看到各种样子的！<br><br>';
+                isPerfect = false;
+            }
+
+            if (leafCount <= 1 && freshCount <= 1) {
+                feedbackText += '💡 别忘了**叶子和新鲜度**！带叶子的、没叶子的、新鲜的、有点烂的——都收集一些吧！<br><br>';
+                isPerfect = false;
+            }
+
+            if (isPerfect && completedCards.length >= 3) {
+                aiTitle.innerText = '🎉 哇！超级采集家！';
+                aiText.innerHTML = '你一共收集了 <b>' + completedCards.length + '</b> 个超棒的橘子样本！颜色有' + Object.keys(activeColors).join('、') + '，特征也超级丰富！AI已经学会识别各种各样的橘子啦！干得漂亮！🎈<br><br><b>数据越多样，AI越聪明！</b>';
+                aiAssistant.style.background = '#FFF8E1';
+                aiAssistant.style.borderColor = '#2B9348';
+                aiAssistant.classList.add('show');
+                return;
+            }
+
+            aiTitle.innerText = '🤖 AI数据分析师';
+            aiText.innerHTML = feedbackText || '👍 收集得不错！试试把5个卡片都填满，选更多不同的颜色和特征组合，AI的数据库会更完美哦！';
+            aiAssistant.style.background = 'white';
+            aiAssistant.style.borderColor = 'var(--dark)';
+            aiAssistant.classList.add('show');
+        };
+
+        setTimeout(function() {
+            aiAssistant.classList.add('show');
+        }, 500);
+    </script>
+</body>
+</html>
